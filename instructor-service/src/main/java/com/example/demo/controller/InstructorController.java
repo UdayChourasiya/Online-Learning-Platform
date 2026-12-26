@@ -44,35 +44,39 @@ return ResponseEntity.ok(list);
 }
 
 @GetMapping("/{id}")
-public ResponseEntity<Instructor> findInstructorById(@PathVariable("id") int id)
+public ResponseEntity<?> findInstructorById(@PathVariable("id") int id)
 {
 	Instructor instructor=instructorRepository.findById(id).orElse(null);	
 if(instructor==null)
 {
-return ResponseEntity.notFound().build();
+return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Error : Instructorid Not Found => "+id);
 }
 return ResponseEntity.ok(instructor);
 }
 
 
-@PutMapping
-public ResponseEntity<Instructor> UpdateInstructor(@RequestBody Instructor instructor)
+@PutMapping("/{id}")
+public ResponseEntity<?> UpdateInstructor(@PathVariable("id")int id,@RequestBody Instructor instructor)
 {
+	if(instructorRepository.existsById(id))
+	{
+	instructor.setId(id);
 	Instructor instructor2=instructorRepository.save(instructor);	
 	return ResponseEntity.ok(instructor2);
-
+	}
+	else
+	{
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Error : Instructorid Not Found => "+id);
+	}	
 }
 
 @DeleteMapping("/{id}")
 public ResponseEntity<Instructor> deleteInstructorById(@PathVariable("id")int id)
 {
-	Instructor instructor=instructorRepository.findById(id).orElse(null);
-	if(instructor==null)
-	{
-		return ResponseEntity.notFound().build();
-	}
-
-			 instructorRepository.deleteById(id);	
-	return ResponseEntity.ok(instructor);
+	if(instructorRepository.existsById(id))
+	{			 instructorRepository.deleteById(id);	
+	return ResponseEntity.noContent().build();
+}
+	return ResponseEntity.notFound().build();
 }
 }

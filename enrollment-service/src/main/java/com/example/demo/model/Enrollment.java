@@ -22,17 +22,17 @@ public int getId() {
 public void setId(int id) {
 	this.id = id;
 }
-public int getStudentid() {
+public int getStudentId() {
 	return studentId;
 }
-public void setStudentid(int studentid) {
-	this.studentId = studentid;
+public void setStudentId(int studentId) {
+	this.studentId = studentId;
 }
-public int getCourseid() {
+public int getCourseId() {
 	return courseId;
 }
-public void setCourseid(int courseid) {
-	this.courseId = courseid;
+public void setCourseId(int courseId) {
+	this.courseId = courseId;
 }
 public LocalDate getEnrollmentDate() {
 	return enrollmentDate;
@@ -46,4 +46,5 @@ public String getStatus() {
 public void setStatus(String status) {
 	this.status = status;
 }
+
 }

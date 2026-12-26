@@ -43,36 +43,33 @@ public class AssignmentController {
 	}
 	
 @PostMapping
-public ResponseEntity<?> addAssignment(@RequestBody Assignment assignment,@RequestParam("courseId") int CourseId,@RequestParam("instructorId") int InstructorId)
+public ResponseEntity<?> save(@RequestBody Assignment assignment)
 {
 	  // Check Instructor
+	int instructor=assignment.getInstructorId();
     try {
 
-        InstructorDto instructorDto =
-                instructorClient.findInstructorById(InstructorId);
+        InstructorDto instructorDto =  instructorClient.findInstructorById(instructor);
 
     } catch (FeignException.NotFound e) {
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body("Instructor ID " + InstructorId + " not found");
+                .body("Error : Instructor Id not found => "+instructor);
     }
     
     // Check Course
+    int course=assignment.getCourseId();
     try {
 
-        courseDto courseDto =
-                courseClient.findCourseById(CourseId);
+        courseDto courseDto =courseClient.findCourseById(course);
 
     } catch (FeignException.NotFound e) {
 
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Course ID " + CourseId + " not found");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Error : Course Id not found => "+course);
     }
-	assignment.setCourseId(CourseId);
+	
 	assignment.setDueDate(LocalDate.now());
-	assignment.setInstructorId(InstructorId);
 	Assignment assignment2= assignmentRepository.save(assignment);
 	 return new ResponseEntity<>(assignment2,HttpStatus.CREATED);
 }
@@ -82,34 +79,72 @@ public ResponseEntity<List<Assignment>> findAllAssignment()
 List<Assignment> list=assignmentRepository.findAll();
 return ResponseEntity.ok(list);
 }
+
+
 @GetMapping("/{id}")
-public ResponseEntity<Assignment> findAssignmentById(@PathVariable("id") int id)
+public ResponseEntity<?> findAssignmentById(@PathVariable("id") int id)
 {
  Assignment assignment = assignmentRepository.findById(id).orElse(null);	
 if(assignment==null)
 {
-return ResponseEntity.notFound().build();	
+return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        .body("Error : Assignment Id not found => "+id);
+
 }
 return ResponseEntity.ok(assignment);
 }
-@PutMapping
-public ResponseEntity<Assignment>  UpdateAssignment(@RequestBody Assignment assignment)
+
+@PutMapping("/{id}")
+public ResponseEntity<?>  UpdateAssignment(@PathVariable("id")int id,@RequestBody Assignment assignment)
 {
+	if(assignmentRepository.existsById(id))
+	{
+	int instructor=assignment.getInstructorId();
+    try {
+
+        InstructorDto instructorDto =  instructorClient.findInstructorById(instructor);
+
+    } catch (FeignException.NotFound e) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body("Error : Instructor Id not found => "+instructor);
+    }
+    
+    // Check Course
+    int course=assignment.getCourseId();
+    try {
+
+        courseDto courseDto =courseClient.findCourseById(course);
+
+    } catch (FeignException.NotFound e) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Error : Course Id not found => "+course);
+    }
+	
+	assignment.setId(id);
 	Assignment assignment1 =assignmentRepository.save(assignment);	
 return ResponseEntity.ok(assignment1);
-}
+	}
+	else 
+	{
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+		        .body("Error : p Assignment Id not found => "+id);
+
+	}
+	
+	}
 
 @DeleteMapping("/{id}")
 public ResponseEntity<Assignment>  DeleteAssignmentById(@PathVariable("id") int id)
 {
-	Assignment assignment =	assignmentRepository.findById(id).orElse(null);
-if(assignment==null)
+	
+if(assignmentRepository.existsById(id))
 {
-	return ResponseEntity.notFound().build();
+assignmentRepository.deleteById(id);
+return ResponseEntity.noContent().build();
 }
+return ResponseEntity.notFound().build();
 
-		 assignmentRepository.deleteById(id);	
-return ResponseEntity.ok(assignment);
 }
 }
 

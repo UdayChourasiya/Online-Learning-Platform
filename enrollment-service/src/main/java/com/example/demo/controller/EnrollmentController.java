@@ -43,34 +43,31 @@ public EnrollmentController(EnrollmentRepository enrollmentRepository, StudentCl
 }
 
 @PostMapping
-public ResponseEntity<?> addEnrollment(@RequestBody Enrollment enrollment ,@RequestParam("courseId") int CourseId,@RequestParam("studentId") int StudentId)
-{
+public ResponseEntity<?> addEnrollment(@RequestBody Enrollment enrollment){
 	//check Student
+	int student=enrollment.getStudentId();
 	try {
-		StudentDto studentDto=studentClient.findStudentById(StudentId);
+			StudentDto studentDto=studentClient.findStudentById(student);
 		
 	}
 	catch(FeignException.NotFound e) 
 	{
 		return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body("Student ID " + StudentId + " not found");
+                .body("Error : Student Id not found => "+student);
 	}
 	//check Course
+	int course=enrollment.getCourseId();
 	try{
-		CourseDto courseDto=courseClient.findCourseById(CourseId);
+		CourseDto courseDto=courseClient.findCourseById(course);
 	}
 	catch(FeignException.NotFound e)
 	{
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
-				.body("  CourseID   " +CourseId+"  not found  ");
+				.body("Error : CourseId not found => "+course);
 	}
 	
-	
-	enrollment.setCourseid(CourseId);
 	enrollment.setEnrollmentDate(LocalDate.now());
-	enrollment.setStudentid(StudentId);
-
 	Enrollment enrollment1=enrollmentRepository.save(enrollment);
 	return new ResponseEntity<>(enrollment1,HttpStatus.CREATED);
 }
@@ -93,29 +90,57 @@ return ResponseEntity.ok(enrollment);
 }
 
 
-@PutMapping
-public ResponseEntity<Enrollment> UpdateEnrollment(@RequestBody Enrollment enrollment)
+@PutMapping("/{id}")
+public ResponseEntity<?> UpdateEnrollment(@PathVariable("id")int id,@RequestBody Enrollment enrollment)
 {
 	
-	
-	enrollment.setEnrollmentDate(LocalDate.now());
-	enrollment.setCourseid(enrollment.getCourseid());
-	enrollment.setStudentid(enrollment.getStudentid());
+	if(enrollmentRepository.existsById(id))
+	{
+	//check Student
+		int student=enrollment.getStudentId();
+		try {
+			StudentDto studentDto=studentClient.findStudentById(student);
+			
+		}
+		catch(FeignException.NotFound e) 
+		{
+			return ResponseEntity
+	                .status(HttpStatus.NOT_FOUND)
+	                .body("Error : Student Id not found => "+student);
+		}
+		//check Course
+		int course=enrollment.getCourseId();
+		try{
+			CourseDto courseDto=courseClient.findCourseById(course);
+		}
+		catch(FeignException.NotFound e)
+		{
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body("Error : CourseId not found => "+course);
+		}
+		enrollment.setId(id);
+		enrollment.setEnrollmentDate(LocalDate.now());
 	Enrollment enrollment1=enrollmentRepository.save(enrollment);	
 	return ResponseEntity.ok(enrollment1);
+	}
+	else
+	{
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body(" Error : enrollment Id not found => "+id);
+	
+	}
 }
 
 @DeleteMapping("/{id}")
 public ResponseEntity<Enrollment>  DeleteById(@PathVariable("id")int id)
 {
-	Enrollment enrollment=enrollmentRepository.findById(id).orElse(null);	
-	if(enrollment==null)
+	if(enrollmentRepository.existsById(id))
 	{
-		return	ResponseEntity.notFound().build();
-}
 
-enrollmentRepository.deleteById(id);	
-return ResponseEntity.ok(enrollment);
+		enrollmentRepository.deleteById(id);	
+		return	ResponseEntity.noContent().build();
+}
+return ResponseEntity.notFound().build();
 }
 
 }

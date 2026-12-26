@@ -44,40 +44,41 @@ public ResultController(ResultRepository resultRepository, StudentClient student
 	this.enrollmentClient = enrollmentClient;
 }
 @PostMapping
-public ResponseEntity<?> addResult(@RequestBody Result result,@RequestParam("studentId") int StudentId,@RequestParam("assignmentId")int AssignmentId,@RequestParam("enrollmentId") int EnrollmentId)
+public ResponseEntity<?> addResult(@RequestBody Result result)
 {
 	// Check Student
+	int student=result.getStudentId();
 	try {
-	StudentDto studentDto=studentClient.findStudentById(StudentId);
+	StudentDto studentDto=studentClient.findStudentById(student);
 	}
 	catch(FeignException.NotFound e)
 	{
 	return ResponseEntity.status(HttpStatus.NOT_FOUND)
-			.body("StudentID "+StudentId+"  Not Found");
+			.body("Error : studentId Not Found  => "+student);
 	}
 	
 	//Check Assignment
+	int assignment=result.getAssignmentId();
 	try {
-	AssignmentDto assignmentDto=assignmentClient.findAssignmentById(AssignmentId);
+	AssignmentDto assignmentDto=assignmentClient.findAssignmentById(assignment);
 	}
 	catch(FeignException.NotFound e)
 	{
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
-				.body("AssignmentId  "+AssignmentId+"Not Found");
+				.body("Error : AssignmentId Not Found => "+assignment);
 	}
 	//Check Enrollment
+	int enrollment=result.getEnrollmentId();
 	try {
-	EnrollmentDto enrollmentDto=enrollmentClient.findEnrollmentById(EnrollmentId);
+	EnrollmentDto enrollmentDto=enrollmentClient.findEnrollmentById(enrollment);
 	}
 	catch(FeignException.NotFound e)
 	{
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
-				.body("EnrollmentId  "+EnrollmentId+"Not Found");
+				.body("Error : EnrollmentId Not Found => "+enrollment);
 	}
-	result.setAssignmentId(AssignmentId);
-	result.setEnrollmentId(EnrollmentId);
+	
 	result.setResultDate(LocalDate.now());
-	result.setStudentId(StudentId);
 	Result result1=resultRepository.save(result);
 return new ResponseEntity<>(result1,HttpStatus.CREATED);	
 }
@@ -98,28 +99,65 @@ public ResponseEntity<Result> findResultById(@PathVariable("id") int id)
 	}
 return ResponseEntity.ok(result);
 }
-@PutMapping
-public ResponseEntity<Result> UpdateResult(@RequestBody Result result)
+@PutMapping("/{id}")
+public ResponseEntity<?> UpdateResult(@PathVariable("id")int id,@RequestBody Result result)
 {
-	/*
-	result.setAssignmentId(result.getAssignmentId());
-	result.setEnrollmentId(result.getEnrollmentId());
-	result.setResultDate(LocalDate.now());
-	result.setStudentId(result.getStudentId());
-	*/
+	if(resultRepository.existsById(id))
+	{
+	// Check Student
+		int student=result.getStudentId();
+		try {
+		StudentDto studentDto=studentClient.findStudentById(student);
+		}
+		catch(FeignException.NotFound e)
+		{
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body("Error : studentId Not Found  => "+student);
+		}
+		
+		//Check Assignment
+		int assignment=result.getAssignmentId();
+		try {
+		AssignmentDto assignmentDto=assignmentClient.findAssignmentById(assignment);
+		}
+		catch(FeignException.NotFound e)
+		{
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body("Error : AssignmentId Not Found => "+assignment);
+		}
+		//Check Enrollment
+		int enrollment=result.getEnrollmentId();
+		try {
+		EnrollmentDto enrollmentDto=enrollmentClient.findEnrollmentById(enrollment);
+		}
+		catch(FeignException.NotFound e)
+		{
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body("Error : EnrollmentId Not Found => "+enrollment);
+		}
+		result.setId(id);
+		result.setResultDate(LocalDate.now());
+		
 	Result result1=resultRepository.save(result);	
 	return ResponseEntity.ok(result1);
-}
+	}
+	else
+	{
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body("Error : Result Id Not Found => "+id);
+	
+	}
+
+	}
 @DeleteMapping("/{id}")
 public ResponseEntity<Result> DeleteById(@PathVariable("id") int id)
 {
-	Result result=resultRepository.findById(id).orElse(null);	
-	if(result==null)
+	if(resultRepository.existsById(id))
 	{
-		return ResponseEntity.notFound().build();
+		resultRepository.deleteById(id);	
+		return ResponseEntity.noContent().build();
 	}
 
-resultRepository.deleteById(id);	
-return ResponseEntity.ok(result);	
+return ResponseEntity.notFound().build();	
 }
 }

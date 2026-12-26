@@ -19,3 +19,5 @@ public class StudentViewController {
         return "student";
     }
 }
+//for frontend
+//http://localhost:8081/dashboard

@@ -5,6 +5,7 @@ package com.example.demo.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -46,36 +47,42 @@ return ResponseEntity.ok(list);
 }
 
 @GetMapping("/{id}")
-public ResponseEntity<Course> findCourseById(@PathVariable("id") int id)
+public ResponseEntity<?> findCourseById(@PathVariable("id") int id)
 {
 
 		Course course=courseRepository.findById(id).orElse(null);	
 		if(course==null)
 		{
-			 return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body("Error : Courseid Not Found => "+id);
+			
 		}
 		 return ResponseEntity.ok(course);
 }
 
 
-@PutMapping
-public ResponseEntity<Course> UpdateCourse(@RequestBody Course course)
+@PutMapping("/{id}")
+public ResponseEntity<?> UpdateCourse(@PathVariable("id")int id,@RequestBody Course course)
 {
+	if(courseRepository.existsById(id))
+	{
+	course.setId(id);
 	Course course2=courseRepository.save(course) ;	
 	return  ResponseEntity.ok(course2);
-
+	}
+	return ResponseEntity.status(HttpStatus.NOT_FOUND)
+			.body("Error : Courseid Not Found => "+id);
+	
 }
 @DeleteMapping("/{id}")
 public ResponseEntity<Course> DeleteCourseById(@PathVariable("id") int id)
 {
-	Course course=courseRepository.findById(id).orElse(null);
-	if(course==null)
+	if(courseRepository.existsById(id))
 	{
-		return	ResponseEntity.notFound().build();
-
-	}
- courseRepository.deleteById(id);	
-return ResponseEntity.ok(course);	
+		courseRepository.deleteById(id);	
+return ResponseEntity.noContent().build();
+}
+	return ResponseEntity.notFound().build();
 }
 }
 

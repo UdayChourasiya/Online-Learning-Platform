@@ -41,63 +41,93 @@ public PaymentController(PaymentRepository paymentRepository, StudentClient stud
 	this.enrollmentClient = enrollmentClient;
 }
 @PostMapping
-public ResponseEntity<?> addPayment(@RequestBody Payment payment,@RequestParam("studentId") int StudentId,@RequestParam("enrollmentId") int EnrollementId)
+public ResponseEntity<?> addPayment(@RequestBody Payment payment)
 {
+	int student=payment.getStudentId();
 	try {
-	StudentDto studentDto=studentClient.findStudentById(StudentId);
-	}catch(Exception e) 
+	StudentDto studentDto=studentClient.findStudentById(student);
+	}catch(FeignException.NotFound e) 
 	{
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
-				.body("StudentId  "+StudentId+ "   Not Found");
+				.body("Error : studentId Not Found => "+student);
 	}	
+	
+	int enrollment=payment.getEnrollmentId();
 	try {
-	EnrollmentDto enrollmentDto=enrollmentClient.findEnrollmentById(EnrollementId);
+	EnrollmentDto enrollmentDto=enrollmentClient.findEnrollmentById(enrollment);
 	}
 	catch(Exception e)
 	{
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
-				.body("EnrollmentId  "+EnrollementId+ "    NotFound");
+				.body("Error : enrollmentId Not Found => "+enrollment);
 	}
 	
-payment.setEnrollmentId(EnrollementId);
 payment.setPaymentDate(LocalDate.now());
-payment.setStudentId(StudentId);
-
 Payment payment1=paymentRepository.save(payment);
 return new ResponseEntity<>(payment1,HttpStatus.CREATED);	
 }
+
 @GetMapping
 public ResponseEntity<List<Payment>> findAllPayment()
 {
 List<Payment> list=paymentRepository.findAll();	
 return ResponseEntity.ok(list);
 }
+
 @GetMapping("/{id}")
-public ResponseEntity<Payment> findPaymentById(@PathVariable("id") int id)
+public ResponseEntity<?> findPaymentById(@PathVariable("id") int id)
 {
 Payment payment=paymentRepository.findById(id).orElse(null);	
 if(payment==null)
 {
-return ResponseEntity.notFound().build();	
+return ResponseEntity.status(HttpStatus.NOT_FOUND)
+		.body("Error : Payment id Not Found => "+id);
+	
 }
 return ResponseEntity.ok(payment);
 }
-@PutMapping
-public ResponseEntity<Payment> UpdatePayment(@RequestBody Payment payment)
+@PutMapping("/{id}")
+public ResponseEntity<?> UpdatePayment(@PathVariable("id")int id,@RequestBody Payment payment)
 {
+	if(paymentRepository.existsById(id))
+	{
+		int student=payment.getStudentId();
+		try {
+		StudentDto studentDto=studentClient.findStudentById(student);
+		}catch(FeignException.NotFound e) 
+		{
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body("Error : studentId Not Found => "+student);
+		}	
+		
+		int enrollment=payment.getEnrollmentId();
+		try {
+		EnrollmentDto enrollmentDto=enrollmentClient.findEnrollmentById(enrollment);
+		}
+		catch(Exception e)
+		{
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body("Error : enrollmentId Not Found => "+enrollment);
+		}
+	payment.setId(id);	
 	Payment payment1=paymentRepository.save(payment);
 	return ResponseEntity.ok(payment1);
+}
+	else
+	{
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body("Error : Payment id Not Found => "+id);		
+	}
 }
 @DeleteMapping("/{id}")
 public ResponseEntity<Payment> deleteById(@PathVariable("id") int id)
 {
-	Payment payment=paymentRepository.findById(id).orElse(null);	
-	if(payment==null)
+	if(paymentRepository.existsById(id))
 	{
-	return ResponseEntity.notFound().build();	
+		paymentRepository.deleteById(id);	
+	return ResponseEntity.noContent().build();	
 	}
-	paymentRepository.deleteById(id);
-	return ResponseEntity.ok(payment);
+	return ResponseEntity.notFound().build();
 }
 
 

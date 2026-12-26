@@ -57,23 +57,31 @@ public class StudentController {
 	  return ResponseEntity.ok(student);
 
 	}
-	@PutMapping
-	public ResponseEntity<Student>  UpdateStudent(@RequestBody Student student)
+	@PutMapping("/{id}")
+	public ResponseEntity<?>  UpdateStudent(@PathVariable("id")int id,@RequestBody Student student)
 	{
+		if(studentRepository.existsById(id))
+		{
+			student.setId(id);
 		Student stu=studentRepository.save(student);
 		return ResponseEntity.ok(stu);
+	}
+		else
+		{
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body("Error : Studentid Not Found => "+id);
+		}
 	}
 	
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Student> deleteStudentById(@PathVariable("id") int id)
 	{ 
-	Student student=studentRepository.findById(id).orElse(null);
-	if(student==null)
+	if(studentRepository.existsById(id))
 	{
-		return	ResponseEntity.notFound().build();
+		studentRepository.deleteById(id);
+		return	ResponseEntity.noContent().build();
 		}
-	studentRepository.delete(student);
-return ResponseEntity.ok(student);	
+	return ResponseEntity.notFound().build();	
 	}
 	
 }
