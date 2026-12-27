@@ -95,9 +95,9 @@ input.f:focus,.search:focus-within{outline:2px solid var(--gold);outline-offset:
     <div class="card"><h3>Total results</h3><div class="sub">Records in result_db</div><div class="big" id="total">0</div></div>
     <div class="card"><h3>Latest ID</h3><div class="sub">Highest id saved</div><div class="big" id="latest">0<small>id</small></div></div>
     <div class="card"><h3>Endpoints</h3><div class="sub">Base path /results</div>
-      <div class="ep"><b class="post">POST</b>/results?studentId&amp;assignmentId&amp;enrollmentId</div>
+      <div class="ep"><b class="post">POST</b>/results</div>
       <div class="ep"><b class="get">GET</b>/results, /{id}</div>
-      <div class="ep"><b class="put">PUT</b>/results</div>
+      <div class="ep"><b class="put">PUT</b>/results/{id}</div>
       <div class="ep"><b class="del">DELETE</b>/results/{id}</div>
     </div>
   </div>
@@ -303,10 +303,10 @@ async function save(){
     if(isEdit){
       // Edit: teeno ID, Marks aur Grade badal sakte hain. Result date wahi rehti hai.
       const o={id:editing,studentId:Number(sid),assignmentId:Number(aid),enrollmentId:Number(eid),marks:Number(marks),grade,resultDate:editRec?dateOf(editRec)??null:null};
-      res=await fetch(API,{method:'PUT',headers:JSON_H,body:JSON.stringify(o)});
+      res=await fetch(API+'/'+editing,{method:'PUT',headers:JSON_H,body:JSON.stringify(o)});
     }else{
       // Add: ID aur result date backend khud set karta hai
-      res=await fetch(API+'?studentId='+sid+'&assignmentId='+aid+'&enrollmentId='+eid,{method:'POST',headers:JSON_H,body:JSON.stringify({marks:Number(marks),grade})});
+      res=await fetch(API,{method:'POST',headers:JSON_H,body:JSON.stringify({studentId:Number(sid),assignmentId:Number(aid),enrollmentId:Number(eid),marks:Number(marks),grade})});
     }
     if(!res.ok){
       const t=(await res.text()).trim();
@@ -348,7 +348,7 @@ document.addEventListener('click',e=>{
     $('f_enrollmentId').value=has(en)?en:'';
     $('f_marks').value=r.marks??'';
     $('f_grade').value=r.grade??'';
-    $('ft').textContent='Edit result';$('fs').textContent='PUT /results';
+    $('ft').textContent='Edit result';$('fs').textContent='PUT /results/'+r.id;
     $('save').textContent='Update result';$('err').textContent='';
     resetChecks();                              // Edit mein ID check nahi hota
     $('f_studentId').focus();

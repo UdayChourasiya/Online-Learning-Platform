@@ -94,7 +94,7 @@ input.f:focus,.search:focus-within{outline:2px solid var(--gold);outline-offset:
     <div class="card"><h3>Endpoints</h3><div class="sub">Base path /students</div>
       <div class="ep"><b class="post">POST</b>/students</div>
       <div class="ep"><b class="get">GET</b>/students, /{id}</div>
-      <div class="ep"><b class="put">PUT</b>/students</div>
+      <div class="ep"><b class="put">PUT</b>/students/{id}</div>
       <div class="ep"><b class="del">DELETE</b>/students/{id}</div>
     </div>
   </div>
@@ -209,7 +209,7 @@ async function save(){
       const l=await (await fetch(API)).json();
       o.id=l.length?Math.max(...l.map(x=>x.id))+1:1;
     }
-    const res=await fetch(API,{method:isEdit?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+    const res=await fetch(isEdit?API+'/'+editing:API,{method:isEdit?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
     if(!res.ok)throw 0;
     toast(isEdit?'Student updated':'Student added');
     clearForm();await refresh();
@@ -240,7 +240,7 @@ document.addEventListener('click',e=>{
     editing=r.id;
     $('idw').hidden=false;$('f_id').value=r.id;
     $('f_name').value=r.name??'';$('f_email').value=r.email??'';$('f_mobile').value=r.mobile??'';
-    $('ft').textContent='Edit student';$('fs').textContent='PUT /students';
+    $('ft').textContent='Edit student';$('fs').textContent='PUT /students/'+r.id;
     $('save').textContent='Update student';$('err').textContent='';
     $('f_name').focus();
   }

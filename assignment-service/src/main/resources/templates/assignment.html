@@ -96,9 +96,9 @@ input.f:focus,.search:focus-within{outline:2px solid var(--gold);outline-offset:
     <div class="card"><h3>Total assignments</h3><div class="sub">Records in assignment_db</div><div class="big" id="total">0</div></div>
     <div class="card"><h3>Latest ID</h3><div class="sub">Highest id saved</div><div class="big" id="latest">0<small>id</small></div></div>
     <div class="card"><h3>Endpoints</h3><div class="sub">Base path /assignments</div>
-      <div class="ep"><b class="post">POST</b>/assignments?courseId&amp;instructorId</div>
+      <div class="ep"><b class="post">POST</b>/assignments</div>
       <div class="ep"><b class="get">GET</b>/assignments, /{id}</div>
-      <div class="ep"><b class="put">PUT</b>/assignments</div>
+      <div class="ep"><b class="put">PUT</b>/assignments/{id}</div>
       <div class="ep"><b class="del">DELETE</b>/assignments/{id}</div>
     </div>
   </div>
@@ -297,10 +297,10 @@ async function save(){
       // Key ke dono naam bhejte hain, jo backend ko chahiye wo le leta hai.
       const c=Number(cid),i=Number(iid);
       const o={id:editing,title,description,courseId:c,courseid:c,instructorId:i,instructorid:i,dueDate:editRec?dueOf(editRec)??null:null};
-      res=await fetch(API,{method:'PUT',headers:JSON_H,body:JSON.stringify(o)});
+      res=await fetch(API+'/'+editing,{method:'PUT',headers:JSON_H,body:JSON.stringify(o)});
     }else{
       // Add: ID aur due date backend khud set karta hai
-      res=await fetch(API+'?courseId='+cid+'&instructorId='+iid,{method:'POST',headers:JSON_H,body:JSON.stringify({title,description})});
+      res=await fetch(API,{method:'POST',headers:JSON_H,body:JSON.stringify({title,description,courseId:Number(cid),instructorId:Number(iid)})});
     }
     if(!res.ok){
       const t=(await res.text()).trim();
@@ -340,7 +340,7 @@ document.addEventListener('click',e=>{
     $('f_description').value=r.description??'';
     $('f_courseId').value=has(c)?c:'';
     $('f_instructorId').value=has(i)?i:'';
-    $('ft').textContent='Edit assignment';$('fs').textContent='PUT /assignments';
+    $('ft').textContent='Edit assignment';$('fs').textContent='PUT /assignments/'+r.id;
     $('save').textContent='Update assignment';$('err').textContent='';
     tok.c++;tok.i++;hideMsg('c');hideMsg('i');   // Edit mein ID check nahi hota
     $('f_title').focus();

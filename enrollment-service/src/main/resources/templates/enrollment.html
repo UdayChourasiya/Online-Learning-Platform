@@ -95,9 +95,9 @@ input.f:focus,.search:focus-within{outline:2px solid var(--gold);outline-offset:
     <div class="card"><h3>Total enrollments</h3><div class="sub">Records in enrollment_db</div><div class="big" id="total">0</div></div>
     <div class="card"><h3>Latest ID</h3><div class="sub">Highest id saved</div><div class="big" id="latest">0<small>id</small></div></div>
     <div class="card"><h3>Endpoints</h3><div class="sub">Base path /enrollments</div>
-      <div class="ep"><b class="post">POST</b>/enrollments?studentId&amp;courseId</div>
+      <div class="ep"><b class="post">POST</b>/enrollments</div>
       <div class="ep"><b class="get">GET</b>/enrollments, /{id}</div>
-      <div class="ep"><b class="put">PUT</b>/enrollments</div>
+      <div class="ep"><b class="put">PUT</b>/enrollments/{id}</div>
       <div class="ep"><b class="del">DELETE</b>/enrollments/{id}</div>
     </div>
   </div>
@@ -291,10 +291,10 @@ async function save(){
       // Key ke dono naam bhejte hain, jo backend ko chahiye wo le leta hai.
       const s=Number(sid),c=Number(cid);
       const o={id:editing,studentId:s,studentid:s,courseId:c,courseid:c,enrollmentDate:editRec?editRec.enrollmentDate:null,status};
-      res=await fetch(API,{method:'PUT',headers:JSON_H,body:JSON.stringify(o)});
+      res=await fetch(API+'/'+editing,{method:'PUT',headers:JSON_H,body:JSON.stringify(o)});
     }else{
       // Add: ID aur date backend khud set karta hai
-      res=await fetch(API+'?courseId='+cid+'&studentId='+sid,{method:'POST',headers:JSON_H,body:JSON.stringify({status})});
+      res=await fetch(API,{method:'POST',headers:JSON_H,body:JSON.stringify({studentId:Number(sid),courseId:Number(cid),status})});
     }
     if(!res.ok){
       const t=(await res.text()).trim();
@@ -334,7 +334,7 @@ document.addEventListener('click',e=>{
     $('f_studentId').value=has(s)?s:'';
     $('f_courseId').value=has(c)?c:'';
     $('f_status').value=r.status??'';
-    $('ft').textContent='Edit enrollment';$('fs').textContent='PUT /enrollments';
+    $('ft').textContent='Edit enrollment';$('fs').textContent='PUT /enrollments/'+r.id;
     $('save').textContent='Update enrollment';$('err').textContent='';
     tok.s++;tok.c++;hideMsg('s');hideMsg('c');   // Edit mein ID check nahi hota
     $('f_studentId').focus();

@@ -94,7 +94,7 @@ input.f:focus,.search:focus-within{outline:2px solid var(--gold);outline-offset:
     <div class="card"><h3>Endpoints</h3><div class="sub">Base path /courses</div>
       <div class="ep"><b class="post">POST</b>/courses</div>
       <div class="ep"><b class="get">GET</b>/courses, /{id}</div>
-      <div class="ep"><b class="put">PUT</b>/courses</div>
+      <div class="ep"><b class="put">PUT</b>/courses/{id}</div>
       <div class="ep"><b class="del">DELETE</b>/courses/{id}</div>
     </div>
   </div>
@@ -211,7 +211,7 @@ async function save(){
       const l=await (await fetch(API)).json();
       o.id=l.length?Math.max(...l.map(x=>x.id))+1:1;
     }
-    const res=await fetch(API,{method:isEdit?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+    const res=await fetch(isEdit?API+'/'+editing:API,{method:isEdit?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
     if(!res.ok)throw 0;
     toast(isEdit?'Course updated':'Course added');
     clearForm();await refresh();
@@ -242,7 +242,7 @@ document.addEventListener('click',e=>{
     editing=r.id;
     $('idw').hidden=false;$('f_id').value=r.id;
     $('f_courseName').value=r.courseName??'';$('f_duration').value=r.duration??'';$('f_fee').value=r.fee??'';
-    $('ft').textContent='Edit course';$('fs').textContent='PUT /courses';
+    $('ft').textContent='Edit course';$('fs').textContent='PUT /courses/'+r.id;
     $('save').textContent='Update course';$('err').textContent='';
     $('f_courseName').focus();
   }
